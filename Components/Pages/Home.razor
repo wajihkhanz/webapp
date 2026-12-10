@@ -1,0 +1,122 @@
+﻿@page "/"
+@using System.Diagnostics
+@using System.Runtime.InteropServices
+@inject ServerInfo Info
+@inject ILogger<Home> Protokoll
+@inject IConfiguration Einstellungen
+
+<PageTitle>@(appName is null ? "Hallo aus der Cloud" : $"{appName} – Hallo aus der Cloud")</PageTitle>
+
+<header class="kopf">
+    <div class="wolke w1"></div>
+    <div class="wolke w2"></div>
+    <div class="wolke w3"></div>
+    <div class="status"><span class="punkt"></span> läuft</div>
+    @* Der Name kommt aus der Umgebungsvariable AppName, zum Beispiel docker run -e AppName=app1 … *@
+    @if (appName is not null)
+    {
+        <div><span class="appname">@appName</span></div>
+    }
+    @* Die Version steht in appsettings.json, damit man sie ohne neu Kompilieren ändern kann *@
+    <h1>Hallo! Diese Webseite läuft in Version @(Einstellungen["Version"] ?? "1").</h1>
+    <p class="untertitel">@umgebung?.Beschreibung</p>
+    <span class="abzeichen art-@umgebung?.Art">@umgebung?.Titel</span>
+</header>
+
+<main class="inhalt">
+    <h2>Wo läuft diese Seite gerade?</h2>
+    <div class="karten">
+        <div class="karte"><div class="symbol">🖥️</div><div class="titel">Rechnername</div><div class="wert">@Environment.MachineName</div></div>
+        <div class="karte"><div class="symbol">@(OperatingSystem.IsWindows() ? "🪟" : "🐧")</div><div class="titel">Betriebssystem</div><div class="wert">@RuntimeInformation.OSDescription</div></div>
+        <div class="karte"><div class="symbol">⚙️</div><div class="titel">Laufzeitumgebung</div><div class="wert">@RuntimeInformation.FrameworkDescription</div></div>
+        <div class="karte"><div class="symbol">🧠</div><div class="titel">Prozessorkerne</div><div class="wert">@Environment.ProcessorCount</div></div>
+        <div class="karte"><div class="symbol">💾</div><div class="titel">Arbeitsspeicher</div><div class="wert">@arbeitsspeicher</div></div>
+        <div class="karte"><div class="symbol">🌍</div><div class="titel">Rechenzentrum</div><div class="wert">@(umgebung?.Rechenzentrum ?? "bei mir")</div></div>
+        @if (umgebung?.Groesse is not null)
+        {
+            <div class="karte"><div class="symbol">📦</div><div class="titel">Gemietete Größe</div><div class="wert">@umgebung.Groesse</div></div>
+        }
+        <div class="karte"><div class="symbol">🕒</div><div class="titel">Uhrzeit auf dem Server</div><div class="wert">@DateTime.Now.ToString("HH:mm") Uhr</div>
+            @if (TimeZoneInfo.Local.GetUtcOffset(DateTime.Now) == TimeSpan.Zero)
+            {
+                <div class="hinweis">@umgebung?.UtcHinweis</div>
+            }
+        </div>
+    </div>
+
+    <h2>Wer kümmert sich um was?</h2>
+    <div class="stapel">
+        @for (var i = 0; i < schichten.Length; i++)
+        {
+            var selbst = i < (umgebung?.EigeneSchichten ?? 9);
+            var imImage = umgebung?.ImImage(i) ?? false;
+            <div class="schicht @(imImage ? "image" : selbst ? "selbst" : "anbieter")">
+                <span>@schichten[i]</span>
+                <span class="wer">@(imImage ? "im Image" : selbst ? "ich" : "Anbieter")</span>
+            </div>
+        }
+    </div>
+
+    <div class="laufzeit">
+        <div><span class="zahl">@besucher</span> @(gespeichert ? "Aufrufe insgesamt, gespeichert im Ordner /daten. Alle Apps mit diesem Ordner zählen zusammen." : "Aufrufe seit dem letzten Start der App")</div>
+        <div>App läuft seit <b>@Dauer(DateTime.Now - Process.GetCurrentProcess().StartTime)</b></div>
+        <div>Rechner läuft seit <b>@Dauer(TimeSpan.FromMilliseconds(Environment.TickCount64))</b></div>
+    </div>
+
+    @if (letzteAufrufe.Length > 0)
+    {
+        <h2>Wer war zuletzt hier?</h2>
+        <p class="erklaerung">Die letzten Zeilen aus @Zugriffsprotokoll.Datei(name). Jede App schreibt ihr eigenes Protokoll.</p>
+        <div class="protokoll">
+            @foreach (var zeile in letzteAufrufe)
+            {
+                <div>@zeile</div>
+            }
+        </div>
+    }
+</main>
+
+<footer class="fuss">Digital Career Institute · SysAdmin</footer>
+
+@code {
+    private int besucher;
+    private bool gespeichert;
+    private Umgebung? umgebung;
+    private string? appName;
+    // Name für Protokoll: AppName oder, wenn keiner gesetzt ist, der Rechnername (im Container die Container-ID)
+    private string name = Environment.MachineName;
+    private string[] letzteAufrufe = [];
+
+    [CascadingParameter]
+    private HttpContext? Anfrage { get; set; }
+
+    private static readonly string[] schichten =
+    [
+        "Benutzer und Zugriffe", "Anwendungen", "Laufzeitumgebung", "Zusatzsoftware",
+        "Betriebssystem", "Virtualisierung", "Server (Hardware)", "Speicher", "Netzwerk"
+    ];
+
+    private readonly string arbeitsspeicher =
+        $"{GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024.0 / 1024 / 1024:0.0} GB";
+
+    protected override async Task OnInitializedAsync()
+    {
+        appName = string.IsNullOrWhiteSpace(Einstellungen["AppName"]) ? null : Einstellungen["AppName"]!.Trim();
+        name = appName ?? Environment.MachineName;
+        var adresse = Anfrage?.Connection.RemoteIpAddress?.ToString() ?? "unbekannt";
+
+        (besucher, gespeichert) = Zaehler.Weiterzaehlen();
+        // Eine Zeile pro Aufruf: zu sehen im Terminal, mit docker logs oder im Log-Stream des App Service.
+        // Diese Zeilen sind weg, sobald der Container gelöscht wird.
+        Protokoll.LogInformation("{App}: Aufruf Nr. {Nummer} von {Adresse}", name, besucher, adresse);
+        // Dieselbe Zeile zusätzlich in /daten/protokoll-<Name>.txt – die bleibt, wenn /daten ein Volume ist
+        Zugriffsprotokoll.Schreiben(name, besucher, adresse);
+        letzteAufrufe = Zugriffsprotokoll.LetzteZeilen(name, 8);
+        umgebung = await Info.UmgebungAsync();
+    }
+
+    private static string Dauer(TimeSpan t) =>
+        t.TotalDays >= 1 ? $"{(int)t.TotalDays} Tg. {t.Hours} Std."
+        : t.TotalHours >= 1 ? $"{(int)t.TotalHours} Std. {t.Minutes} Min."
+        : $"{t.Minutes} Min. {t.Seconds} Sek.";
+}

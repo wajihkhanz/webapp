@@ -1,0 +1,187 @@
+.kopf {
+    position: relative;
+    overflow: hidden;
+    padding: 4rem 1.5rem 3.5rem;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(160deg, #2d3142 0%, #3d5a99 60%, #6f9be0 100%);
+}
+
+    .kopf h1 {
+        position: relative;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        font-weight: 700;
+        margin: 0.8rem 0 0.6rem;
+    }
+
+.untertitel {
+    position: relative;
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin-bottom: 1.4rem;
+}
+
+.status {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    font-size: 0.9rem;
+}
+
+.punkt {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: #4cd964;
+    animation: pulsieren 1.6s infinite;
+}
+
+@keyframes pulsieren {
+    0% { box-shadow: 0 0 0 0 rgba(76, 217, 100, 0.7); }
+    70% { box-shadow: 0 0 0 0.7rem rgba(76, 217, 100, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(76, 217, 100, 0); }
+}
+
+.abzeichen {
+    position: relative;
+    display: inline-block;
+    padding: 0.5rem 1.2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #2d3142;
+    background: #ffdc4a;
+}
+
+.wolke {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    animation: ziehen linear infinite;
+}
+
+    .wolke::before, .wolke::after {
+        content: "";
+        position: absolute;
+        background: inherit;
+        border-radius: 50%;
+    }
+
+    .wolke::before { width: 45%; height: 160%; left: 15%; bottom: 20%; }
+    .wolke::after { width: 35%; height: 130%; right: 15%; bottom: 25%; }
+
+.w1 { width: 180px; height: 50px; top: 20%; animation-duration: 38s; }
+.w2 { width: 120px; height: 34px; top: 60%; animation-duration: 28s; animation-delay: -12s; }
+.w3 { width: 240px; height: 64px; top: 75%; animation-duration: 50s; animation-delay: -30s; }
+
+@keyframes ziehen {
+    from { transform: translateX(-300px); }
+    to { transform: translateX(110vw); }
+}
+
+.inhalt {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+}
+
+    .inhalt h2 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #2d3142;
+        margin: 1rem 0 1.2rem;
+    }
+
+.karten {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.karte {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 2px 8px rgba(45, 49, 66, 0.1);
+}
+
+.symbol { font-size: 1.6rem; }
+.titel { font-size: 0.85rem; color: #6b7080; margin-top: 0.3rem; }
+.wert { font-size: 1.1rem; font-weight: 600; color: #2d3142; word-break: break-word; }
+.hinweis { font-size: 0.8rem; color: #b5452b; margin-top: 0.3rem; }
+
+.stapel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+}
+
+.schicht {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 500;
+}
+
+    .schicht.selbst { background: #5b9cf0; }
+    .schicht.anbieter { background: #f9a24b; }
+    .schicht.image { background: #2e9e5b; }
+
+.wer { font-size: 0.85rem; opacity: 0.9; }
+
+.laufzeit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    padding: 1.2rem 1.5rem;
+    border-radius: 12px;
+    background: #fdf3d9;
+    color: #2d3142;
+}
+
+.zahl { font-size: 1.4rem; font-weight: 700; }
+
+.fuss {
+    text-align: center;
+    padding: 1.5rem;
+    color: #6b7080;
+    font-size: 0.85rem;
+}
+
+/* Name der App aus der Umgebungsvariable AppName */
+.appname {
+    position: relative;
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.4rem 1.4rem;
+    border-radius: 12px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #2d3142;
+    background: #fff;
+}
+
+/* Letzte Zeilen aus /daten/protokoll.txt */
+.erklaerung { color: #555; margin-bottom: 0.6rem; }
+
+.protokoll {
+    padding: 1rem 1.2rem;
+    border-radius: 12px;
+    background: #2d3142;
+    color: #fff;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9rem;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+
