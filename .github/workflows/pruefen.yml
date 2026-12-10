@@ -1,0 +1,21 @@
+name: Prüfen
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v4
+
+      - name: .NET installieren
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Probe-Bau
+        run: dotnet build WebApp.csproj
