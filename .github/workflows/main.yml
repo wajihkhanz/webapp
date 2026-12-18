@@ -24,7 +24,7 @@ jobs:
         id: hochladen
         uses: azure/webapps-deploy@v3
         with:
-          app-name: 'dci-sysadmin-15'
+          app-name: 'DEIN-APP-NAME'
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: publish
 
