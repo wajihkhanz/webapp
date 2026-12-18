@@ -27,3 +27,19 @@ jobs:
           app-name: 'dci-sysadmin-15'
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: publish
+
+      - name: Prüfen, ob die neue Version läuft
+        run: |
+          VERSION=$(sed -n 's/.*"Version": *"\([^"]*\)".*/\1/p' appsettings.json)
+          ADRESSE="${{ steps.hochladen.outputs.webapp-url }}"
+          echo "Erwartet: Version $VERSION auf $ADRESSE"
+          for versuch in $(seq 1 20); do
+            if curl -s --max-time 10 "$ADRESSE" | grep -qF "Version $VERSION."; then
+              echo "Die App läuft in Version $VERSION."
+              exit 0
+            fi
+            echo "Versuch $versuch: noch nicht, warte 15 Sekunden"
+            sleep 15
+          done
+          echo "Die App läuft nicht in Version $VERSION."
+          exit 1
