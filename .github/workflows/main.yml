@@ -43,3 +43,4 @@ jobs:
           done
           echo "Die App läuft nicht in Version $VERSION."
           exit 1
+
